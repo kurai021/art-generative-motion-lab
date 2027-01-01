@@ -19,6 +19,7 @@
     "cert": "bash scripts/generate-cert.sh"
   },
   "dependencies": {
+    "ioredis": "^6.2.0",
     "ws": "^8.18.3"
   }
 }

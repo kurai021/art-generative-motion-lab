@@ -5,6 +5,8 @@ import { createArtServer } from '../src/art-server.js';
 const app = createArtServer({
   protocol: 'https',
   wsPath: null,
+  redisUrl: process.env.REDIS_URL ?? process.env.KV_URL ?? null,
+  redisChannel: `art-generative:${process.env.VERCEL_ENV ?? 'production'}`,
 });
 
 export default app.server;

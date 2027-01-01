@@ -191,6 +191,8 @@ export function createArtServer({
   publicDir = DEFAULT_PUBLIC_DIR,
   protocol = tls ? 'https' : 'http',
   wsPath = '/ws',
+  redisUrl = null,
+  redisChannel = 'art-generative',
 } = {}) {
   const resolvedPublicDir = path.resolve(publicDir);
   const clients = new Set();
@@ -224,6 +226,69 @@ export function createArtServer({
     ...(wsPath ? { path: wsPath } : {}),
     maxPayload: 4096,
   });
+
+  const instanceId = randomUUID();
+  let redisPublisher = null;
+  let redisSubscriber = null;
+  let redisReady = false;
+
+  const broadcastMotion = (payload) => {
+    const message = JSON.stringify(payload);
+    for (const client of clients) {
+      if (client.role === 'visual') {
+        send(client.socket, message);
+      }
+    }
+  };
+
+  const publishMotion = async (payload) => {
+    if (!redisPublisher || !redisReady) return false;
+
+    try {
+      await redisPublisher.publish(
+        redisChannel,
+        JSON.stringify({ instanceId, payload }),
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const setupRedis = async () => {
+    try {
+      const { default: Redis } = await import('ioredis');
+      redisPublisher = new Redis(redisUrl);
+      redisSubscriber = redisPublisher.duplicate();
+
+      redisPublisher.on('error', () => {});
+      redisSubscriber.on('error', () => {});
+      redisSubscriber.on('message', (channel, raw) => {
+        if (channel !== redisChannel) return;
+
+        let envelope;
+        try {
+          envelope = JSON.parse(raw);
+        } catch {
+          return;
+        }
+
+        if (envelope?.instanceId === instanceId) return;
+        if (isValidMotion(envelope?.payload)) {
+          broadcastMotion(envelope.payload);
+        }
+      });
+
+      await redisSubscriber.subscribe(redisChannel);
+      redisReady = true;
+    } catch (error) {
+      console.error(`Redis relay disabled: ${error.message}`);
+    }
+  };
+
+  if (redisUrl) {
+    void setupRedis();
+  }
 
   const statusMessage = () => {
     let controllers = 0;
@@ -303,12 +368,9 @@ export function createArtServer({
         };
       }
 
-      const message = JSON.stringify(messageData);
-
-      for (const target of clients) {
-        if (target.role === 'visual') {
-          send(target.socket, message);
-        }
+      broadcastMotion(messageData);
+      if (redisReady) {
+        void publishMotion(messageData);
       }
     });
 
@@ -344,6 +406,10 @@ export function createArtServer({
       client.socket.terminate();
     }
     clients.clear();
+
+    redisReady = false;
+    redisSubscriber?.disconnect();
+    redisPublisher?.disconnect();
 
     wss.close();
 

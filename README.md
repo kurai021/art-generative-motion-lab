@@ -120,11 +120,13 @@ local and Vercel deployments.
 
 - Vercel closes WebSocket connections when a Function reaches its maximum
   duration. The controller and visualization already include reconnect logic.
-- Relay state is local to each Function instance. For a personal demo with one
-  phone and one visualization this may be enough, but connections can land on
-  different instances. For multiple simultaneous users or guaranteed delivery,
-  add an external pub/sub layer such as Redis, as described in the
-  [Vercel WebSocket documentation](https://vercel.com/docs/functions/websockets).
+- Relay state is local to each Function instance. For reliable delivery between
+  a phone and a computer, add Redis so instances can share messages. This
+  project automatically uses `REDIS_URL` or `KV_URL` when either is present and
+  namespaces the channel by `VERCEL_ENV`.
+- The simplest option is to install **Upstash for Redis** from the Vercel
+  Marketplace and connect it to this project. The integration supplies the
+  connection environment variables automatically. No code change is needed.
 - The local `server.js`, certificate files, and LAN addresses are not used by
   Vercel. Vercel provides HTTPS automatically.
 
@@ -236,8 +238,10 @@ orientation, range calibration, and bebop scale notes.
 - **The phone locks**: keep the page visible; Wake Lock is not available in
   every browser.
 - **The deployed Vercel client connects but does not reach the other device**:
-  reconnect both pages. If the problem persists, the connections may be on
-  different Function instances; configure an external pub/sub layer.
+  reconnect both pages. If the problem persists, check that an Upstash Redis
+  resource is connected to the project and that `REDIS_URL` or `KV_URL` is
+  available to the deployment. You can also inspect the Function logs with
+  `npx vercel logs`.
 - **Local-only testing**: the visualization and controller can be opened in
   two tabs on the same computer, although a computer without an accelerometer
   will not generate real motion.
