@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090c">
+    <title>Art Generative · Visualization</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/visual.js"></script>
+  </head>
+  <body class="visual-body">
+    <canvas id="art-canvas" aria-label="Generative visualization controlled by motion">
+      Your browser needs Canvas support.
+    </canvas>
+
+    <main class="visual-panel">
+      <p class="eyebrow">ECSL 2015 · reconstruction</p>
+      <h1>Art Generative</h1>
+      <p id="connection" class="status" data-state="connecting" aria-live="polite">
+        Connecting to the server…
+      </p>
+      <p class="metrics">
+        <span><strong id="controller-count">0</strong> controllers</span>
+        <span><strong id="device-count">0</strong> active devices</span>
+      </p>
+      <p class="phone-address">
+        Phone controller:<br>
+        <a id="phone-link" href="/controller">/controller</a>
+      </p>
+      <div class="actions">
+        <button id="audio-toggle" type="button" aria-pressed="false">
+          Start jazz
+        </button>
+        <button id="clear-canvas" type="button">Clear canvas</button>
+      </div>
+      <p class="hint">
+        Audio requires a click because of browser autoplay rules.
+        Calibrate the range from the phone to use the whole canvas.
+      </p>
+    </main>
+  </body>
+</html>

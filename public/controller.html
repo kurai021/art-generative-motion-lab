@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#11131a">
+    <title>Art Generative · Controller</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/controller.js"></script>
+  </head>
+  <body class="controller-body">
+    <main class="controller-card">
+      <p class="eyebrow">Art Generative</p>
+      <h1>Motion controller</h1>
+      <p>
+        Move the phone and its acceleration values travel over WebSocket to the
+        visualization.
+      </p>
+
+      <p id="connection" class="status" data-state="connecting" aria-live="polite">
+        Connecting to the server…
+      </p>
+      <p id="context-warning" class="warning" hidden>
+        This context does not appear to be secure. If the browser does not offer
+        access to the sensor, open this page over HTTPS.
+      </p>
+      <p id="sensor-error" class="warning" role="alert" hidden></p>
+
+      <button id="motion-toggle" class="primary" type="button">
+        Enable motion
+      </button>
+
+      <dl class="sensor-grid" aria-label="Latest acceleration reading">
+        <div>
+          <dt>X</dt>
+          <dd><output id="value-x">—</output></dd>
+        </div>
+        <div>
+          <dt>Y</dt>
+          <dd><output id="value-y">—</output></dd>
+        </div>
+        <div>
+          <dt>Z</dt>
+          <dd><output id="value-z">—</output></dd>
+        </div>
+      </dl>
+
+      <p id="send-state" class="hint" aria-live="polite">
+        Not sending data yet.
+      </p>
+
+      <section class="calibration" aria-label="Range calibration">
+        <button id="calibrate-motion" class="secondary" type="button" disabled>
+          Calibrate range
+        </button>
+        <p id="calibration-status" class="hint" aria-live="polite">
+          Enable motion, then calibrate by moving the phone through the full
+          range you want to use.
+        </p>
+        <details class="axis-options">
+          <summary>Axis settings</summary>
+          <label>
+            <input id="invert-x" type="checkbox">
+            Invert X
+          </label>
+          <label>
+            <input id="invert-y" type="checkbox">
+            Invert Y
+          </label>
+        </details>
+      </section>
+
+      <p class="hint">
+        On iPhone or iPad, permission is requested when you press the button.
+        Keep this page open and the screen awake.
+      </p>
+      <p class="connection-details">
+        Server: <span id="endpoint">—</span><br>
+        Connected visualizations: <span id="visual-count">0</span>
+      </p>
+      <p><a href="/">Open the visualization</a></p>
+    </main>
+  </body>
+</html>

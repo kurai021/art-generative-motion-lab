@@ -1,0 +1,24 @@
+{
+  "name": "art-generative-motion-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Motion-controlled generative art and bebop jazz — a modern reconstruction of the ECSL 2015 art-generative demo",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kurai021/art-generative-motion-lab.git"
+  },
+  "homepage": "https://github.com/kurai021/art-generative-motion-lab#readme",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "cert": "bash scripts/generate-cert.sh"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}
